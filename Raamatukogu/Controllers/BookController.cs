@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Raamatukogu.Core.Domain;
 using Raamatukogu.Core.Dto;
 using Raamatukogu.Core.ServiceInterface;
 using Raamatukogu.Models.Book;
@@ -18,9 +19,42 @@ namespace Raamatukogu.Controllers
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index(int? year, string? title, bool borrowed = false)
         {
-            return View();
+            List<Book> books = new();
+
+            if (year.HasValue)
+            {
+                books = await _bookServices.GetByPublishedYear(year.Value);
+            }
+            else if (!string.IsNullOrWhiteSpace(title))
+            {
+                var book = await _bookServices.GetByTitle(title.Trim());
+
+                if (book != null)
+                {
+                    books.Add(book);
+                }
+            }
+            else if (borrowed)
+            {
+                books = await _bookServices.GetBorrowedBooks();
+            }
+            else
+            {
+                books = await _bookServices.GetAll();
+            }
+
+            var result = books.Select(x => new BookIndexViewModel
+            {
+                Id = x.Id,
+                Title = x.Title,
+                Author = x.Author,
+                PublishedYear = x.PublishedYear,
+                IsAvailable = x.IsAvailable
+            }).ToList();
+
+            return View(result);
         }
 
         [HttpGet]

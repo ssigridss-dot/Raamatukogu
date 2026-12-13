@@ -1,4 +1,5 @@
-﻿using Raamatukogu.Core.Domain;
+﻿using Microsoft.EntityFrameworkCore;
+using Raamatukogu.Core.Domain;
 using Raamatukogu.Core.Dto;
 using Raamatukogu.Core.ServiceInterface;
 using Raamatukogu.Data;
@@ -30,6 +31,32 @@ namespace Raamatukogu.ApplicationServices.Services
             await _context.SaveChangesAsync();
 
             return book;
+        }
+
+        public async Task<List<Book>> GetAll()
+        {
+            return await _context.Books
+                .ToListAsync();
+        }
+
+        public async Task<List<Book>> GetByPublishedYear(int year)
+        {
+            return await _context.Books
+                .Where(x => x.PublishedYear == year)
+                .ToListAsync();
+        }
+
+        public async Task<Book?> GetByTitle(string title)
+        {
+            return await _context.Books
+                .FirstOrDefaultAsync(x => x.Title == title);
+        }
+
+        public async Task<List<Book>> GetBorrowedBooks()
+        {
+            return await _context.Books
+                .Where(x => x.IsAvailable == false)
+                .ToListAsync();
         }
     }
 }

@@ -1,9 +1,94 @@
-﻿@{
+﻿@model IEnumerable<Raamatukogu.Models.Book.BookIndexViewModel>
+
+@{
     ViewData["Title"] = "Books";
+    int rowNumber = 1;
 }
 
 <h1>Books</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
+<div class="mb-3">
+    <a asp-action="Create" asp-controller="Book"
+       class="btn btn-primary">Create</a>
+</div>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="d-flex flex-wrap gap-2">
+
+        <select id="searchType" class="form-select w-auto"
+                aria-label="Search by">
+            <option value="title">Title</option>
+            <option value="year">Published Year</option>
+        </select>
+
+        <input type="text" id="searchValue" name="title"
+               class="form-control w-auto"
+               aria-label="Search value" />
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a asp-action="Index" asp-route-borrowed="true"
+           class="btn btn-secondary">Borrowed</a>
+
+        <a asp-action="Index"
+           class="btn btn-secondary">Show All</a>
+
+    </div>
+</form>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Nr.</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Published Year</th>
+            <th>Availability</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td>@item.Title</td>
+                <td>@item.Author</td>
+                <td>@item.PublishedYear</td>
+                <td class="text-black">
+                    @if (item.IsAvailable)
+                    {
+                        <span>In</span>
+                    }
+                    else
+                    {
+                        <span>Borrowed</span>
+                    }
+                </td>
+            </tr>
+        }
+
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="5">No books found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        document.getElementById("searchType")?.addEventListener("change", function () {
+            const field = document.getElementById("searchValue");
+
+            if (this instanceof HTMLSelectElement && field instanceof HTMLInputElement) {
+                field.name = this.value;
+                field.type = this.value === "year" ? "number" : "text";
+                field.value = "";
+            }
+        });
+    </script>
+}
