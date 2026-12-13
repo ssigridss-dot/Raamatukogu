@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Raamatukogu.Core\Raamatukogu.Core.csproj" />
+    <ProjectReference Include="..\Raamatukogu.Data\Raamatukogu.Data.csproj" />
+  </ItemGroup>
+
 </Project>

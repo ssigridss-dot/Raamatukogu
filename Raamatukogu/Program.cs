@@ -1,7 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using Raamatukogu.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Andmebaasi ühenduse andmed loetakse sisse appsettings.json failist.
+// UseSqlServer ütleb, et kasutatakse meie SQL Server Management Studio andmebaasi, mida koolis koguaeg kasutanud oleme.
+builder.Services.AddDbContext<RaamatukoguContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
@@ -24,6 +32,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
