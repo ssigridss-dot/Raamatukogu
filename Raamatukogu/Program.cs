@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Raamatukogu.Data;
+using Raamatukogu.ApplicationServices.Services;
+using Raamatukogu.Core.ServiceInterface;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,7 +13,10 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<RaamatukoguContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddScoped<IBookServices, BookServices>();
+
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
