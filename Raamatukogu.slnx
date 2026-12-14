@@ -2,5 +2,6 @@
   <Project Path="Raamatukogu.ApplicationServices/Raamatukogu.ApplicationServices.csproj" />
   <Project Path="Raamatukogu.Core/Raamatukogu.Core.csproj" />
   <Project Path="Raamatukogu.Data/Raamatukogu.Data.csproj" />
+  <Project Path="Raamatukogu.Test/Raamatukogu.Test.csproj" />
   <Project Path="Raamatukogu/Raamatukogu.csproj" />
 </Solution>
