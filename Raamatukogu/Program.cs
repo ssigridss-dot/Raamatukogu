@@ -14,6 +14,8 @@ builder.Services.AddDbContext<RaamatukoguContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IBookServices, BookServices>();
+builder.Services.AddScoped<IReaderServices, ReaderServices>();
+builder.Services.AddScoped<ILoanServices, LoanServices>();
 
 var app = builder.Build();
 

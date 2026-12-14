@@ -1,0 +1,77 @@
+﻿@model IEnumerable<Raamatukogu.Models.Loan.LoanIndexViewModel>
+
+@{
+    ViewData["Title"] = "Loans";
+    int rowNumber = 1;
+}
+
+<h1>Loans</h1>
+
+<div class="mb-3">
+    <a asp-action="Create" asp-controller="Loan"
+       class="btn btn-primary">Create</a>
+</div>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="d-flex flex-wrap gap-2">
+
+        <select name="readerId" asp-items="ViewBag.Readers"
+                class="form-select w-auto">
+            <option value="">All readers</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Show All
+        </a>
+
+    </div>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nr.</th>
+            <th>Book</th>
+            <th>Reader</th>
+            <th>Loan Date</th>
+            <th>Return Date</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td>@item.BookTitle</td>
+                <td>@item.ReaderName</td>
+                <td>@item.LoanDate.ToString("dd.MM.yyyy")</td>
+                <td>@(item.ReturnDate?.ToString("dd.MM.yyyy"))</td>
+                <td>
+                    @if (item.ReturnDate == null)
+                    {
+                        <form asp-action="ReturnBook" method="post">
+                            <input type="hidden" name="id" value="@item.Id" />
+
+                            <button type="submit" class="btn btn-secondary">
+                                Return
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="6">No loans found.</td>
+            </tr>
+        }
+    </tbody>
+</table>

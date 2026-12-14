@@ -10,5 +10,8 @@ namespace Raamatukogu.Core.ServiceInterface
         Task<List<Book>> GetByPublishedYear(int year);
         Task<Book?> GetByTitle(string title);
         Task<List<Book>> GetBorrowedBooks();
+        Task<Book?> DetailAsync(int id);
+        Task<Book?> Update(BookDto dto);
+        Task<Book?> Delete(int id);
     }
 }

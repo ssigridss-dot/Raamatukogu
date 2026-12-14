@@ -1,0 +1,41 @@
+﻿@model IEnumerable<Raamatukogu.Models.Reader.ReaderIndexViewModel>
+
+@{
+    ViewData["Title"] = "Readers";
+    int rowNumber = 1;
+}
+
+<h1>Readers</h1>
+
+<div class="mb-3">
+    <a asp-action="Create" asp-controller="Reader"
+       class="btn btn-primary">Create</a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nr.</th>
+            <th>Full Name</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(rowNumber++)</td>
+                <td>@item.FullName</td>
+                <td>@item.Email</td>
+            </tr>
+        }
+
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="3">No readers found.</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -58,5 +58,55 @@ namespace Raamatukogu.ApplicationServices.Services
                 .Where(x => x.IsAvailable == false)
                 .ToListAsync();
         }
+
+        public async Task<Book?> DetailAsync(int id)
+        {
+            return await _context.Books
+                .FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task<Book?> Update(BookDto dto)
+        {
+            var book = await _context.Books
+                .FirstOrDefaultAsync(x => x.Id == dto.Id);
+
+            if (book == null || string.IsNullOrWhiteSpace(dto.Title))
+            {
+                return null;
+            }
+
+            book.Title = dto.Title.Trim();
+
+            await _context.SaveChangesAsync();
+
+            return book;
+        }
+
+        public async Task<Book?> Delete(int id)
+        {
+            var book = await _context.Books
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (book == null)
+            {
+                return null;
+            }
+
+            // Enne kustutamist kontrollitakse, kas raamat on hetkel välja laenutatud.
+            // Välja laenutatud raamatut ei kustutata.
+            var hasLoans = await _context.Loans
+                .AnyAsync(x => x.BookId == id && x.ReturnDate == null);
+
+            if (hasLoans)
+            {
+                return null;
+            }
+
+            _context.Books.Remove(book);
+
+            await _context.SaveChangesAsync();
+
+            return book;
+        }
     }
 }

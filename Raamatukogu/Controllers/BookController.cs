@@ -62,16 +62,15 @@ namespace Raamatukogu.Controllers
         {
             BookCreateUpdateViewModel vm = new();
 
-            return View(vm);
+            return View("CreateUpdate", vm);
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(BookCreateUpdateViewModel vm)
         {
             if (!ModelState.IsValid)
             {
-                return View(vm);
+                return View("CreateUpdate", vm);
             }
 
             BookDto dto = new()
@@ -82,6 +81,108 @@ namespace Raamatukogu.Controllers
             };
 
             await _bookServices.Create(dto);
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Update(int id)
+        {
+            var book = await _bookServices.DetailAsync(id);
+
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            BookCreateUpdateViewModel vm = new()
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear
+            };
+
+            return View("CreateUpdate", vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Update(BookCreateUpdateViewModel vm)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View("CreateUpdate", vm);
+            }
+
+            BookDto dto = new()
+            {
+                Id = vm.Id,
+                Title = vm.Title
+            };
+
+            var result = await _bookServices.Update(dto);
+
+            if (result == null)
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var book = await _bookServices.DetailAsync(id);
+
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            BookDetailsViewModel vm = new()
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear,
+                IsAvailable = book.IsAvailable
+            };
+
+            return View(vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var book = await _bookServices.DetailAsync(id);
+
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            BookDetailsViewModel vm = new()
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear,
+                IsAvailable = book.IsAvailable
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var result = await _bookServices.Delete(id);
+
+            if (result == null)
+            {
+                TempData["Error"] = "The book does not exist or is borrowed.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
